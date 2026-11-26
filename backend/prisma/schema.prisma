@@ -1,0 +1,423 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum RoleType {
+  SUPER_ADMIN
+  ADMIN
+  DOCTOR
+  NURSE
+  RECEPTIONIST
+  PHARMACIST
+  LAB_TECHNICIAN
+  ACCOUNTANT
+  PATIENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+}
+
+enum BedStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+  RESERVED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  INSURANCE
+  BANK_TRANSFER
+}
+
+enum LabStatus {
+  REQUESTED
+  SAMPLE_COLLECTED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
+// ==========================================
+// CORE & AUTH MODELS
+// ==========================================
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  firstName     String
+  lastName      String
+  phone         String?
+  role          RoleType  @default(PATIENT)
+  avatarUrl     String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  doctorProfile Doctor?
+  staffProfile  Staff?
+  patientProfile Patient?
+  auditLogs     AuditLog[]
+  notifications Notification[]
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  doctors     Doctor[]
+  staff       Staff[]
+}
+
+// ==========================================
+// PATIENT & CLINICAL MODELS
+// ==========================================
+
+model Patient {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  patientNumber  String   @unique // e.g., P-10984
+  dob            DateTime
+  gender         Gender
+  bloodGroup     String?
+  address        String?
+  emergencyName  String?
+  emergencyPhone String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  user           User     @relation(fields: [userId], references: [id])
+  appointments   Appointment[]
+  medicalRecords MedicalRecord[]
+  admissions     Admission[]
+  invoices       Invoice[]
+  labRequests    LabRequest[]
+}
+
+model Doctor {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  departmentId   String
+  specialization String
+  licenseNumber  String   @unique
+  consultationFee Decimal @db.Decimal(10, 2)
+  bio            String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  user           User     @relation(fields: [userId], references: [id])
+  department     Department @relation(fields: [departmentId], references: [id])
+  appointments   Appointment[]
+  medicalRecords MedicalRecord[]
+  admissions     Admission[]
+  labRequests    LabRequest[]
+}
+
+model Staff {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  departmentId String?
+  position     String
+  joinedDate   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  user         User     @relation(fields: [userId], references: [id])
+  department   Department? @relation(fields: [departmentId], references: [id])
+}
+
+model Appointment {
+  id          String   @id @default(uuid())
+  patientId   String
+  doctorId    String
+  dateTime    DateTime
+  status      AppointmentStatus @default(SCHEDULED)
+  reason      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  patient     Patient  @relation(fields: [patientId], references: [id])
+  doctor      Doctor   @relation(fields: [doctorId], references: [id])
+}
+
+model MedicalRecord {
+  id          String   @id @default(uuid())
+  patientId   String
+  doctorId    String
+  symptoms    String
+  diagnosis   String?
+  treatment   String?
+  notes       String?
+  visitDate   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  patient     Patient  @relation(fields: [patientId], references: [id])
+  doctor      Doctor   @relation(fields: [doctorId], references: [id])
+  vitals      VitalSign[]
+  prescriptions Prescription[]
+}
+
+model VitalSign {
+  id              String   @id @default(uuid())
+  medicalRecordId String
+  temperature     Float?
+  bloodPressure   String?
+  heartRate       Int?
+  weight          Float?
+  height          Float?
+  createdAt       DateTime @default(now())
+
+  // Relations
+  medicalRecord   MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+}
+
+// ==========================================
+// PHARMACY MODELS
+// ==========================================
+
+model Medicine {
+  id           String   @id @default(uuid())
+  name         String
+  category     String
+  manufacturer String?
+  price        Decimal  @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  batches      MedicineBatch[]
+  prescriptionItems PrescriptionItem[]
+}
+
+model MedicineBatch {
+  id           String   @id @default(uuid())
+  medicineId   String
+  batchNumber  String
+  expiryDate   DateTime
+  stockQuantity Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  medicine     Medicine @relation(fields: [medicineId], references: [id])
+}
+
+model Prescription {
+  id              String   @id @default(uuid())
+  medicalRecordId String
+  status          String   @default("PENDING") // PENDING, DISPENSED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  medicalRecord   MedicalRecord @relation(fields: [medicalRecordId], references: [id])
+  items           PrescriptionItem[]
+}
+
+model PrescriptionItem {
+  id             String   @id @default(uuid())
+  prescriptionId String
+  medicineId     String
+  quantity       Int
+  dosage         String
+
+  // Relations
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id])
+  medicine       Medicine     @relation(fields: [medicineId], references: [id])
+}
+
+// ==========================================
+// LABORATORY MODELS
+// ==========================================
+
+model LabTest {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  price       Decimal  @db.Decimal(10, 2)
+  description String?
+  
+  // Relations
+  labRequests LabRequest[]
+}
+
+model LabRequest {
+  id          String   @id @default(uuid())
+  patientId   String
+  doctorId    String
+  testId      String
+  status      LabStatus @default(REQUESTED)
+  resultData  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  patient     Patient  @relation(fields: [patientId], references: [id])
+  doctor      Doctor   @relation(fields: [doctorId], references: [id])
+  test        LabTest  @relation(fields: [testId], references: [id])
+}
+
+// ==========================================
+// IPD / WARD MODELS
+// ==========================================
+
+model Ward {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // General, ICU, Private
+  createdAt   DateTime @default(now())
+  
+  // Relations
+  beds        Bed[]
+}
+
+model Bed {
+  id          String   @id @default(uuid())
+  wardId      String
+  bedNumber   String
+  status      BedStatus @default(AVAILABLE)
+  
+  // Relations
+  ward        Ward     @relation(fields: [wardId], references: [id])
+  admissions  Admission[]
+}
+
+model Admission {
+  id            String   @id @default(uuid())
+  patientId     String
+  doctorId      String
+  bedId         String
+  admissionDate DateTime @default(now())
+  dischargeDate DateTime?
+  status        String   @default("ACTIVE") // ACTIVE, DISCHARGED
+
+  // Relations
+  patient       Patient  @relation(fields: [patientId], references: [id])
+  doctor        Doctor   @relation(fields: [doctorId], references: [id])
+  bed           Bed      @relation(fields: [bedId], references: [id])
+}
+
+// ==========================================
+// BILLING & PAYMENTS
+// ==========================================
+
+model Invoice {
+  id            String   @id @default(uuid())
+  invoiceNumber String   @unique
+  patientId     String
+  totalAmount   Decimal  @db.Decimal(10, 2)
+  status        InvoiceStatus @default(PENDING)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  patient       Patient  @relation(fields: [patientId], references: [id])
+  payments      Payment[]
+  items         InvoiceItem[]
+}
+
+model InvoiceItem {
+  id          String   @id @default(uuid())
+  invoiceId   String
+  description String
+  amount      Decimal  @db.Decimal(10, 2)
+  quantity    Int      @default(1)
+
+  // Relations
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id])
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  invoiceId     String
+  amount        Decimal  @db.Decimal(10, 2)
+  method        PaymentMethod
+  transactionId String?
+  paymentDate   DateTime @default(now())
+
+  // Relations
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id])
+}
+
+// ==========================================
+// INVENTORY
+// ==========================================
+
+model InventoryItem {
+  id           String   @id @default(uuid())
+  name         String
+  category     String
+  quantity     Int
+  reorderLevel Int
+  price        Decimal  @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ==========================================
+// SYSTEM & LOGS
+// ==========================================
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Relations
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  user      User     @relation(fields: [userId], references: [id])
+}

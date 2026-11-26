@@ -1,0 +1,49 @@
+# ==========================================
+# DEPENDENCIES & BUILDS
+# ==========================================
+node_modules/
+*/node_modules/
+dist/
+build/
+*/dist/
+*/build/
+.vite/
+
+# ==========================================
+# ENVIRONMENT & SECRETS
+# ==========================================
+.env
+.env.*
+**/.env
+**/.env.*
+
+# ==========================================
+# DATABASE & PRISMA
+# ==========================================
+# Never format database migrations, as it might break the SQL
+backend/prisma/migrations/
+*.sql
+*.db
+*.sqlite
+
+# ==========================================
+# LOCK FILES
+# ==========================================
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ==========================================
+# DOCUMENTATION & ASSETS
+# ==========================================
+# Prettier usually messes up Markdown tables, so we skip them
+*.md
+**/*.md
+docs/
+
+# ==========================================
+# LOGS & OS FILES
+# ==========================================
+*.log
+.DS_Store
+Thumbs.db
