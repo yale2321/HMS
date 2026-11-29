@@ -1,18 +1,43 @@
 import { useState, useEffect } from 'react';
 import { Pill, Plus, Search } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import StatusBadge from '../../components/common/StatusBadge';
+import Modal from '../../components/common/Modal';
 
 const PharmacyDashboard = () => {
   const [medicines, setMedicines] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { register, handleSubmit, reset } = useForm();
 
-  useEffect(() => {
-    api.get('/pharmacy/medicines')
-      .then(res => setMedicines(res.data.data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+  const fetchMedicines = async () => {
+    try {
+      const res = await api.get('/pharmacy/medicines');
+      setMedicines(res.data.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchMedicines(); }, []);
+
+  const onSubmit = async (data) => {
+    try {
+      // Convert price to a number
+      const payload = { ...data, price: parseFloat(data.price) };
+      await api.post('/pharmacy/medicines', payload);
+      toast.success('Medicine added to inventory');
+      setIsModalOpen(false);
+      reset();
+      fetchMedicines();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to add medicine');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -22,8 +47,12 @@ const PharmacyDashboard = () => {
           <h1 className="text-3xl font-bold text-brand-text">Pharmacy</h1>
           <p className="text-brand-muted mt-1">Dispense prescriptions and monitor medicine stock.</p>
         </div>
-        <button className="px-4 py-2 bg-brand-primary text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-blue-700">
-          <Plus size={16} /> Dispense Medicine
+        {/* FIX: Added onClick to open modal */}
+        <button 
+          onClick={() => setIsModalOpen(true)}
+          className="px-4 py-2 bg-brand-primary text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-blue-700"
+        >
+          <Plus size={16} /> Add Medicine
         </button>
       </div>
 
@@ -49,9 +78,11 @@ const PharmacyDashboard = () => {
             <tbody>
               {loading ? (
                 <tr><td colSpan="5" className="p-8 text-center text-brand-muted">Loading...</td></tr>
+              ) : medicines.length === 0 ? (
+                <tr><td colSpan="5" className="p-8 text-center text-brand-muted">No medicines found.</td></tr>
               ) : (
                 medicines.map((med) => {
-                  const totalStock = med.batches.reduce((acc, batch) => acc + batch.stockQuantity, 0);
+                  const totalStock = med.batches?.reduce((acc, batch) => acc + batch.stockQuantity, 0) || 0;
                   return (
                     <tr key={med.id} className="border-b border-brand-border hover:bg-gray-50 text-sm">
                       <td className="p-4 font-medium text-brand-text flex items-center gap-2">
@@ -71,6 +102,35 @@ const PharmacyDashboard = () => {
           </table>
         </div>
       </div>
+
+      {/* Working Modal for Pharmacy */}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add New Medicine">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <label className="block text-sm mb-1">Medicine Name</label>
+            <input {...register('name')} className="w-full p-2 border rounded" required />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm mb-1">Category</label>
+              <input {...register('category')} className="w-full p-2 border rounded" required />
+            </div>
+            <div>
+              <label className="block text-sm mb-1">Manufacturer</label>
+              <input {...register('manufacturer')} className="w-full p-2 border rounded" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm mb-1">Price ($)</label>
+            <input {...register('price')} type="number" step="0.01" className="w-full p-2 border rounded" required />
+          </div>
+          
+          <div className="flex justify-end gap-3 pt-4 border-t mt-6">
+            <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 border rounded hover:bg-gray-50">Cancel</button>
+            <button type="submit" className="px-4 py-2 bg-brand-primary text-white rounded hover:bg-blue-700">Save Medicine</button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
