@@ -6,11 +6,12 @@ const { createPatientSchema } = require('../validators/patient.validator');
 
 const router = express.Router();
 
-// Only Admins, Receptionists and Doctors can view all patients
 router.use(protect); 
 
 router.route('/')
-  .get(restrictTo('SUPER_ADMIN', 'ADMIN', 'DOCTOR', 'RECEPTIONIST'), getPatients)
+  // View patients
+  .get(restrictTo('SUPER_ADMIN', 'ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST'), getPatients)
+  // Register patient (Notice RECEPTIONIST is here)
   .post(restrictTo('SUPER_ADMIN', 'ADMIN', 'RECEPTIONIST'), validate(createPatientSchema), createPatient);
 
 module.exports = router;

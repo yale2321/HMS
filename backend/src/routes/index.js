@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 
 // Import all route files
+
+const departmentRoutes = require('./department.routes');
 const authRoutes = require('./auth.routes');
 const patientRoutes = require('./patient.routes');
 const appointmentRoutes = require('./appointment.routes');
@@ -17,6 +19,7 @@ const medicalRecordRoutes = require('./medicalRecord.routes');
 const inventoryRoutes = require('./inventory.routes');
 
 // Mount each router under its base path
+router.use('/departments', departmentRoutes);
 router.use('/auth', authRoutes);
 router.use('/patients', patientRoutes);
 router.use('/appointments', appointmentRoutes);
