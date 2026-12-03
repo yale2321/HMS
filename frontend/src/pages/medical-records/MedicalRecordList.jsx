@@ -27,16 +27,37 @@ const MedicalRecordList = () => {
 
   useEffect(() => { fetchData(); }, []);
 
-  const onSubmit = async (data) => {
+  // const onSubmit = async (data) => {
+  //   try {
+  //     await api.post('/medical-records', data);
+  //     toast.success('Medical record created');
+  //     setIsModalOpen(false);
+  //     reset();
+  //     fetchData();
+  //   } catch (error) { toast.error('Failed to create record'); }
+  // };
+
+
+
+
+
+
+    const onSubmit = async (data) => {
     try {
+      // Log the exact data being sent to the backend
+      console.log("Submitting Medical Record:", data);
+
       await api.post('/medical-records', data);
       toast.success('Medical record created');
       setIsModalOpen(false);
       reset();
       fetchData();
-    } catch (error) { toast.error('Failed to create record'); }
+    } catch (error) {
+      // Log the exact error from the backend
+      console.error("Backend Error:", error.response?.data);
+      toast.error(error.response?.data?.message || 'Failed to create record');
+    }
   };
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-end">
@@ -70,13 +91,33 @@ const MedicalRecordList = () => {
               {patients.map(p => <option key={p.id} value={p.id}>{p.user.firstName} {p.user.lastName} ({p.patientNumber})</option>)}
             </select>
           </div>
-          <div>
+          {/* <div>
             <label className="block text-sm mb-1">Attending Doctor</label>
             <select {...register('doctorId')} className="w-full p-2 border rounded bg-white" required>
               <option value="">Select Doctor...</option>
               {doctors.map(d => <option key={d.id} value={d.id}>Dr. {d.user.firstName} {d.user.lastName}</option>)}
             </select>
+          </div> */}
+                    <div>
+            <label className="block text-sm mb-1">Attending Doctor</label>
+            <select {...register('doctorId')} className="w-full p-2 border rounded bg-white" required>
+              <option value="">Select Doctor...</option>
+              {doctors.map(d => (
+                <option key={d.id} value={d.id}>
+                  {/* Remove the hardcoded "Dr." if it already exists in the name */}
+                  {d.user.firstName.startsWith('Dr.') ? '' : 'Dr. '} 
+                  {d.user.firstName} {d.user.lastName}
+                </option>
+              ))}
+            </select>
           </div>
+
+
+
+
+
+
+
           <div><label className="block text-sm mb-1">Symptoms</label><input {...register('symptoms')} className="w-full p-2 border rounded" required /></div>
           <div><label className="block text-sm mb-1">Diagnosis</label><input {...register('diagnosis')} className="w-full p-2 border rounded" required /></div>
           <div><label className="block text-sm mb-1">Treatment Plan</label><input {...register('treatment')} className="w-full p-2 border rounded" required /></div>

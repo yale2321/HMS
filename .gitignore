@@ -50,3 +50,35 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+Here is the complete user matrix for your Hospital Management System. This table shows every user, their role, their assigned workflow, and exactly which pages they can access in your application (based on the Role-Based Access Control we just implemented).
+
+**🔑 The master password for all accounts is: `password123`**
+
+| Role | Name | Username (Email) | Assigned Work (Workflow) | Accessible Pages (Frontend Routes) |
+| :--- | :--- | :--- | :--- | :--- |
+| **SUPER_ADMIN** | Super Admin | `superadmin@medicore.com` | System monitoring, user creation, and viewing audit logs. | `/dashboard`<br>`/patients`<br>`/doctors`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/pharmacy`<br>`/laboratory`<br>`/billing`<br>`/inventory`<br>`/reports`<br>`/settings` |
+| **ADMIN** | Alex Morgan | `admin@medicore.com` | Oversees hospital operations, manages staff, and views financial reports. | `/dashboard`<br>`/patients`<br>`/doctors`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/pharmacy`<br>`/laboratory`<br>`/billing`<br>`/inventory`<br>`/reports`<br>`/settings` |
+| **DOCTOR** | Dr. James Wilson | `doctor@medicore.com` | Clinical diagnosis, writing medical records, ordering labs, and admitting patients. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/laboratory` |
+| **NURSE** | Sarah Connor | `nurse@medicore.com` | Ward management, updating vital signs, and monitoring admissions. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/medical-records`<br>`/ipd` |
+| **RECEPTIONIST**| Emily Clark | `reception@medicore.com`| Registering patients, booking appointments, and bed assignments. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/ipd` |
+| **PHARMACIST** | John Doe | `pharmacist@medicore.com` | Dispensing medicine, managing medicine inventory, and stock alerts. | `/dashboard`<br>`/pharmacy` |
+| **LAB_TECHNICIAN**| Bruce Banner | `lab@medicore.com` | Processing lab requests, entering test results, and updating statuses. | `/dashboard`<br>`/laboratory` |
+| **ACCOUNTANT** | Peter Parker | `accountant@medicore.com`| Generating invoices, recording payments, and tracking revenue. | `/dashboard`<br>`/billing` |
+| **PATIENT** | Olivia Martin | `patient@medicore.com` | Viewing personal medical history, booking appointments, and paying bills. | `/dashboard` *(Note: Patient portal UI is next phase)* |
+
+---
+
+### 🛡️ How to Verify this in Your App Right Now
+
+To see this architecture in action:
+1. Make sure your **backend** and **frontend** are running.
+2. Log in as **Alex Morgan (Admin)**. You will see the full sidebar with all 12 links.
+3. Log out (clear LocalStorage if needed) and log in as **Dr. James Wilson (`doctor@medicore.com`)**.
+   * You will see the "Clinical" section (Patients, Appointments, Medical Records, IPD, Laboratory).
+   * The "Operations" section (Pharmacy, Billing, Inventory) will be **completely hidden** from the sidebar.
+4. Try to force your way into Billing by typing `http://localhost:5173/billing` in the URL bar while logged in as the Doctor.
+   * The system will instantly block you and redirect you back to the Dashboard (`/dashboard`).
+5. Log in as **John Doe (`pharmacist@medicore.com`)**. You will only see "Overview" and "Pharmacy" in the sidebar.
+
+*(Note: For your project defense, this demonstrates **Frontend RBAC**, which hides the UI, and we previously implemented **Backend RBAC** (`restrictTo` middleware), which blocks the API requests. This dual-layer security is a major highlight of your project).*
