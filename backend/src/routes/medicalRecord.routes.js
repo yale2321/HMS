@@ -1,7 +1,11 @@
 const express = require('express');
-const { getRecords } = require('../controllers/medicalRecord.controller');
-const { protect } = require('../middleware/auth.middleware');
+const { getRecords ,createRecord } = require('../controllers/medicalRecord.controller');
+const { protect , restrictTo} = require('../middleware/auth.middleware');
 const router = express.Router();
 router.use(protect);
-router.get('/', getRecords);
+
+router.route('/')
+  .get(getRecords)
+  .post(restrictTo('SUPER_ADMIN', 'ADMIN', 'DOCTOR'), createRecord); // <-- MUST BE HERE
+
 module.exports = router;

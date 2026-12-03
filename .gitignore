@@ -57,15 +57,15 @@ Here is the complete user matrix for your Hospital Management System. This table
 
 | Role | Name | Username (Email) | Assigned Work (Workflow) | Accessible Pages (Frontend Routes) |
 | :--- | :--- | :--- | :--- | :--- |
-| **SUPER_ADMIN** | Super Admin | `superadmin@medicore.com` | System monitoring, user creation, and viewing audit logs. | `/dashboard`<br>`/patients`<br>`/doctors`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/pharmacy`<br>`/laboratory`<br>`/billing`<br>`/inventory`<br>`/reports`<br>`/settings` |
-| **ADMIN** | Alex Morgan | `admin@medicore.com` | Oversees hospital operations, manages staff, and views financial reports. | `/dashboard`<br>`/patients`<br>`/doctors`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/pharmacy`<br>`/laboratory`<br>`/billing`<br>`/inventory`<br>`/reports`<br>`/settings` |
-| **DOCTOR** | Dr. James Wilson | `doctor@medicore.com` | Clinical diagnosis, writing medical records, ordering labs, and admitting patients. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/laboratory` |
-| **NURSE** | Sarah Connor | `nurse@medicore.com` | Ward management, updating vital signs, and monitoring admissions. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/medical-records`<br>`/ipd` |
-| **RECEPTIONIST**| Emily Clark | `reception@medicore.com`| Registering patients, booking appointments, and bed assignments. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/ipd` |
-| **PHARMACIST** | John Doe | `pharmacist@medicore.com` | Dispensing medicine, managing medicine inventory, and stock alerts. | `/dashboard`<br>`/pharmacy` |
-| **LAB_TECHNICIAN**| Bruce Banner | `lab@medicore.com` | Processing lab requests, entering test results, and updating statuses. | `/dashboard`<br>`/laboratory` |
-| **ACCOUNTANT** | Peter Parker | `accountant@medicore.com`| Generating invoices, recording payments, and tracking revenue. | `/dashboard`<br>`/billing` |
-| **PATIENT** | Olivia Martin | `patient@medicore.com` | Viewing personal medical history, booking appointments, and paying bills. | `/dashboard` *(Note: Patient portal UI is next phase)* |
+1| **SUPER_ADMIN** | Super Admin | `superadmin@medicore.com` | System monitoring, user creation, and viewing audit logs. | `/dashboard`<br>`/patients`<br>`/doctors`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/pharmacy`<br>`/laboratory`<br>`/billing`<br>`/inventory`<br>`/reports`<br>`/settings` |
+2| **ADMIN** | Alex Morgan | `admin@medicore.com` | Oversees hospital operations, manages staff, and views financial reports. | `/dashboard`<br>`/patients`<br>`/doctors`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/pharmacy`<br>`/laboratory`<br>`/billing`<br>`/inventory`<br>`/reports`<br>`/settings` |
+3| **DOCTOR** | Dr. James Wilson | `doctor@medicore.com` | Clinical diagnosis, writing medical records, ordering labs, and admitting patients. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/medical-records`<br>`/ipd`<br>`/laboratory` |
+4| **NURSE** | Sarah Connor | `nurse@medicore.com` | Ward management, updating vital signs, and monitoring admissions. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/medical-records`<br>`/ipd` |
+5| **RECEPTIONIST**| Emily Clark | `reception@medicore.com`| Registering patients, booking appointments, and bed assignments. | `/dashboard`<br>`/patients`<br>`/appointments`<br>`/ipd` |
+6| **PHARMACIST** | John Doe | `pharmacist@medicore.com` | Dispensing medicine, managing medicine inventory, and stock alerts. | `/dashboard`<br>`/pharmacy` |
+7| **LAB_TECHNICIAN**| Bruce Banner | `lab@medicore.com` | Processing lab requests, entering test results, and updating statuses. | `/dashboard`<br>`/laboratory` |
+8| **ACCOUNTANT** | Peter Parker | `accountant@medicore.com`| Generating invoices, recording payments, and tracking revenue. | `/dashboard`<br>`/billing` |
+9| **PATIENT** | Olivia Martin | `patient@medicore.com` | Viewing personal medical history, booking appointments, and paying bills. | `/dashboard` *(Note: Patient portal UI is next phase)* |
 
 ---
 
